@@ -1,0 +1,7 @@
+This distribution contains a modified CA-CFAR subset of NVIDIA Aerial ISAC SDK.
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Licensed under the Apache License, Version 2.0; see LICENSE.
+Upstream: https://github.com/NVIDIA/aerial-isac-sdk
+Revision: c8c4f2ceadddccd744165030de7ed379a9ad0db8
+DORaM changes: CA-CFAR-only extraction and NumPy CPU specialization.
+This NOTICE was added by DORaM; no upstream NOTICE file was present at this revision.

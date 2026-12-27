@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07141e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>DORaM Rescue OS</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/rescue-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/rescue-os.css"><link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/rescue-search-map.css"><link rel="stylesheet" href="/rescue-clean.css"></head>
+<body class="control-center">
+<header id="home" class="topbar" tabindex="-1">
+  <div class="control-identity"><span class="brand-mark" aria-hidden="true">◉</span><div><h1>DORaM Rescue OS</h1><p>Control Center</p></div></div>
+  <div class="control-state"><span id="provenance" class="badge">REAL</span><span id="live-dot" class="live-dot" aria-hidden="true"></span><strong id="overall-state">Chargement des instruments</strong><small id="control-capture-time">Aucun relevé</small></div>
+  <div class="control-actions" role="group" aria-label="Commandes de recherche">
+    <div class="obs-mode-group" role="group" aria-label="Mode d’observation">
+      <button type="button" class="obs-mode-btn active" data-obs-mode="PASSIF" aria-pressed="true">PASSIF</button>
+      <button type="button" class="obs-mode-btn" data-obs-mode="ACTIF_AUTORISE" aria-pressed="false">ACTIF AUTORISÉ</button>
+      <button type="button" class="obs-mode-btn" data-obs-mode="HYBRIDE" aria-pressed="false">HYBRIDE</button>
+    </div>
+    <button id="start" class="button primary">Démarrer</button>
+    <button id="control-pause" class="button" disabled>Pause SDR</button>
+    <button id="stop" class="button stop-button">STOP</button>
+    <a class="button quiet-link" href="#lab">Laboratoire</a>
+  </div>
+</header>
+<main>
+<div id="notice" class="notice" role="status" aria-live="polite">Connexion aux observations…</div>
+<div class="sensor-strip" id="sensor-strip" aria-label="État des six instruments"></div>
+<nav class="spies-bar" aria-label="Huit fonctionnalités François Spies">
+  <button type="button" class="spies-pill" data-spies-target="sdr-receiver-controls">1 · SDR</button>
+  <button type="button" class="spies-pill" data-spies-target="gnuradio-card">2 · Wi-Fi GNU Radio</button>
+  <button type="button" class="spies-pill" data-spies-target="signals">3 · Caractérisation RF</button>
+  <button type="button" class="spies-pill" data-spies-target="ble-lab-card">4 · Bluetooth</button>
+  <button type="button" class="spies-pill" data-spies-target="spies-validation-card">5 · Sauts BT</button>
+  <button type="button" class="spies-pill" data-spies-target="antennas-card">6 · Antennes</button>
+  <button type="button" class="spies-pill" data-spies-target="physical-trilat-form">7 · Trilatération</button>
+  <button type="button" class="spies-pill" data-spies-target="locate-guidance">8 · Chaud/froid</button>
+</nav>
+<section class="zone-guidance-card" aria-label="Guidage chaud/froid par zones">
+  <div>
+    <strong id="zone-guidance-action">DONNÉES INSUFFISANTES</strong>
+    <small id="zone-guidance-reason">En attente d’observations spatiales justifiées.</small>
+  </div>
+  <span id="zone-guidance-meta" class="badge">0 zone</span>
+</section>
+<div class="control-grid">
+  <div class="control-column" id="signals" tabindex="-1">
+<article class="card control-spectrum"><div class="card-heading"><h2>Spectre SDR</h2><span id="signal-status" class="badge">En attente</span></div><p id="signal-time" class="caption">Aucune acquisition</p><canvas id="spectrum" role="img" aria-label="Spectre réel mesuré par la SDR"></canvas><p class="caption">Abscisse : MHz. Ordonnée : dB relatifs normalisés, pas un RSSI étalonné en dBm.</p><canvas id="waterfall" role="img" aria-label="Cascade temporelle de la capture SDR" hidden></canvas></article><article class="card"><h2>Événements RF</h2><div id="signal-events"></div><div id="signal-temporal"></div><p class="caption">La largeur seule ne prouve pas le protocole. Les pics au centre et les événements tronqués ne constituent pas une identification.</p></article><details class="card"><summary>Caractéristiques RF et observations natives</summary><div id="radio-settings" class="reading-list"></div><div class="two-col"><article class="card"><h2>Wi-Fi natif</h2><p class="caption">Points d’accès en cache ; présence actuelle non confirmée. RSSI en dBm.</p><div id="wifi-observations"></div></article><article class="card"><h2>Bluetooth natif</h2><p id="bt-connection" class="caption">État de connexion inconnu.</p><div id="ble-observations"></div></article></div></details>
+</div>
+  <aside class="control-column" id="locate" tabindex="-1" aria-label="Carte opérationnelle">
+    <div id="locate-map-panel"><div class="map-toolbar"><span class="caption">Carte OpenStreetMap</span><button type="button" class="button" id="map-fullscreen-toggle" aria-pressed="false">Plein écran carte</button></div><div id="rescue-search-map"></div></div>
+    <details class="card" id="locate-guidance">
+      <summary>Parcours et réglages de guidage</summary>
+      <p><span id="tracking-state" class="badge warning">Non validé</span></p>
+<div id="guided-search-tools"></div><details><summary>Parcours manuel avancé · interface conservée</summary><article class="card navigation-card"><span id="direction-symbol" class="direction-symbol" aria-hidden="true">⊙</span><h2 id="direction-command">MESURE INSUFFISANTE</h2><p id="direction-reason">Choisissez une source de test dans le laboratoire.</p><div class="metrics"><div><strong id="power-change">—</strong><small>variation entre positions</small></div><div><strong id="point-count">0</strong><small>positions mesurées</small></div></div></article><article class="card"><div class="card-heading"><h2>Parcours du récepteur</h2><span class="subtle">Positions déclarées</span></div><div id="route-plan" class="plan"></div><div class="pose-row"><label>Pas (m)<input id="step" type="number" value="1" min="0.1" max="100" step="0.1"></label><label>Orientation (°)<input id="heading" type="number" value="0" min="0" max="359" step="1"></label></div><p id="pose" class="caption"></p><div class="movement"><button data-move="forward">↑ Avancé</button><button data-move="left">← À gauche</button><button data-move="back">↓ Reculé</button><button data-move="right">À droite →</button></div><p class="caption">Déplacez physiquement le récepteur, puis déclarez le mouvement. Ces boutons ne déplacent pas le matériel.</p><button id="measure" class="button primary full">Mesurer ici · 3 acquisitions</button><button id="cancel" class="button full" hidden>Annuler la mesure</button><p id="collection" role="status" aria-live="polite"></p></article><article class="card"><h2>Ce que le suivi peut conclure</h2><p>Une hausse du signal peut guider un essai. Les réflexions peuvent produire un maximum local. Aucune présence humaine ni précision métrique n’est garantie.</p><button class="button" data-open="lab">Configurer la source de test</button></article></details></details>
+</aside>
+</div>
+<details class="diagnostic-drawer" id="diagnostic-drawer">
+<summary>Diagnostic, réglages avancés et validation scientifique</summary>
+<section class="control-science" aria-label="Récepteurs et preuves">
+<details class="card"><summary>Récepteurs, diagnostics et captures contrôlées</summary><dl id="dashboard-health" class="reading-list"></dl><article class="card" id="sdr-receiver-controls">
+  <h2>Récepteur SDR</h2>
+  <div class="button-row" role="group" aria-label="Choisir le récepteur">
+    <button type="button" class="button" id="receiver-pluto" aria-pressed="false" disabled>PlutoSDR</button>
+    <button type="button" class="button" id="receiver-b200mini" aria-pressed="false" disabled>USRP B200mini</button>
+  </div>
+  <p id="receiver-selection-status" class="caption" role="status">Connexion au serveur…</p>
+  <p id="receiver-error" class="caption" role="alert" hidden></p>
+</article>
+<article class="card" id="b200mini-panel" hidden>
+  <h2>USRP B200mini · réception seule</h2>
+  <p class="caption">Entrée RX2 · débit initial de 1 Méch/s.</p>
+  <h3>Observation automatique</h3>
+  <p id="b200mini-observation-state" role="status">Préférence en cours de chargement.</p>
+  <div class="button-row">
+    <button type="button" class="button" id="b200mini-observation-preference" aria-pressed="false" disabled>Activer au démarrage</button>
+    <button type="button" class="button" id="b200mini-observation-pause" disabled>Mettre en pause</button>
+  </div>
+  <p id="b200mini-window-stats" class="caption"></p>
+  <p id="b200mini-analysis" class="caption"></p>
+  <details id="b200mini-window-proof" hidden>
+    <summary>Empreinte de la dernière fenêtre</summary>
+    <p id="b200mini-window-hash" class="caption"></p>
+  </details>
+  <h3>Capture manuelle</h3>
+  <p id="controlled-b200mini-state" role="status">Diagnostic UHD à lancer.</p>
+  <form id="b200mini-capture-form">
+    <div class="form-grid">
+      <label>Fréquence centrale (MHz)<input name="frequency" type="number" value="2450" min="50" max="6000" step="any" required></label>
+      <label>Gain RX (dB)<input name="gain" type="number" value="25" min="0" max="76" step="any" required></label>
+      <label>Débit (Méch/s)<input name="rate" type="number" value="1" min="0.1" max="1" step="any" required></label>
+    </div>
+    <div class="button-row">
+      <button type="button" class="button" id="b200mini-diagnose" disabled>Détecter le B200mini avec UHD</button>
+      <button type="submit" class="button primary" id="b200mini-capture" disabled>Capturer sur RX2</button>
+      <button type="button" class="button" id="b200mini-cancel" disabled>Arrêter la capture</button>
+    </div>
+  </form>
+  <div id="b200mini-evidence" class="report-links"></div>
+</article>
+<article class="card" id="pluto-panel"><h2>PlutoSDR · capture contrôlée</h2><p id="controlled-pluto-state" role="status" aria-live="polite">Diagnostic IIO à lancer.</p><div class="button-row"><button type="button" class="button" id="pluto-diagnose">Vérifier la liaison IIO</button><button type="button" class="button primary" id="pluto-capture">Capturer une fois</button><button type="button" class="button" id="pluto-cancel">Arrêter la capture</button></div><div id="pluto-evidence" class="report-links"></div></article></details>
+<details class="card" id="legacy-activity"><summary>Activité historique et plan local</summary><div class="home-grid"><article class="card mission-card"><div class="card-heading"><h2>Plan de recherche</h2><span id="plan-mode" class="subtle">Repère local</span></div><div id="mission-plan" class="plan"></div><div class="split-info"><div><small>Direction estimée</small><strong id="home-direction">Non disponible</strong></div><div><small>Distance</small><strong id="home-distance">Inconnue</strong></div></div><p id="location-limit" class="caption">Aucune position de source n’est établie.</p></article>
+<article class="card activity-card"><div class="card-heading"><h2>Activité radio</h2><span id="activity-time" class="subtle">En attente</span></div><canvas id="activity" role="img" aria-label="Historique réel du niveau radio relatif"></canvas><div class="metrics"><div><strong id="event-count">—</strong><small>événements du dernier relevé</small></div><div><strong id="last-candidate">—</strong><small>dernière activité candidate</small></div></div><p id="native-activity" class="caption"></p><p id="b200mini-home-observation" class="caption" hidden></p><p class="caption">Événements radio ≠ nombre d’appareils ou de personnes.</p></article></div></details>
+<div class="control-report"><button id="report" class="button">Créer le rapport</button><div id="report-links" class="report-links"></div></div>
+</section>
+<section id="lab" class="page" tabindex="-1"><div class="page-heading"><div><h2>Laboratoire scientifique</h2><p>Expériences, preuves et réglages avancés.</p></div><a class="quiet-link" href="/#pluto">Ancienne interface</a></div>
+<article class="card"><h2>Analyse de l’observation B200mini</h2><p id="b200mini-lab-analysis" class="caption">Aucun résultat d’analyse chargé.</p></article>
+<article class="card" id="ble-lab-card">
+  <h2>Scan BLE de laboratoire · CoreBluetooth</h2>
+  <p>Scan de 4 secondes filtré sur le service BLE configuré pour le laboratoire. Aucune connexion ouverte ni commande envoyée aux appareils.</p>
+  <label class="check"><input id="ble-lab-consent" type="checkbox" disabled>Je confirme que les appareils qui annoncent ce service sont autorisés pour cet essai.</label>
+  <button type="button" class="button" id="ble-lab-scan" disabled>Lancer le scan autorisé</button>
+  <p id="ble-lab-result" class="caption" role="status">Configuration du service en cours de chargement.</p>
+</article>
+<article class="card"><h2>Démonstration reproductible</h2><p>Une simulation est séparée des acquisitions réelles. Un replay présente des données historiques, jamais une observation actuelle.</p><div class="button-row"><button id="simulate" class="button primary">Lancer la simulation</button><button id="replay" class="button">Relire des captures réelles</button><button id="return-live" class="button" hidden>Revenir au réel</button></div><div id="demo-result"></div><div id="lab-report-links" class="report-links"></div><details class="card"><summary>Missions REPLAY et SIMULATED</summary><form id="lab-map-create"><div class="form-grid"><label>Nom<input name="label" value="Essai cartographique" required></label><label>Provenance<select name="mode"><option>SIMULATED</option><option>REPLAY</option></select></label><label>Référence REAL pour un replay<select id="lab-map-replay-source" name="source_mission_id"></select></label></div><button class="button" type="submit">Créer une mission de laboratoire</button></form><label>Mission archivée<select id="lab-map-archive"><option value="">Choisir une mission</option></select></label><div id="lab-map-result"></div><form id="lab-map-sim-point" hidden><div class="form-grid"><label>X simulé (m)<input name="x" type="number" step="any" value="0" required></label><label>Y simulé (m)<input name="y" type="number" step="any" value="0" required></label></div><button class="button" type="submit">Ajouter un relevé simulé</button><p id="lab-map-sim-feedback" role="status"></p></form></details><details id="model-registry" class="card"><summary>Registre des modèles et preuves d’exécution</summary><div id="model-registry-body" role="status"></div><button class="button" id="model-registry-refresh">Actualiser le registre</button></details></article>
+<article class="card"><h2>Suivre une source connue</h2><p class="caption">Préparation de l’expérience. Le démarrage de l’écoute conserve les réglages matériels établis.</p><form id="guidance-form"><div class="form-grid"><label>Fréquence de suivi (MHz)<input name="frequency" type="number" value="2402" step="any" min="2400" max="2484" required></label><label>Largeur analysée (MHz)<input name="bandwidth" type="number" value="2" step="any" min="0.03" max="20" required></label><label>Antenne utilisée<input name="antenna" placeholder="Référence du montage" maxlength="120" required></label><label>Source de test<input name="source" placeholder="Ex. balise contrôlée" maxlength="120" required></label></div><label class="check"><input name="controlled" type="checkbox">Je contrôle cette source et peux vérifier que les mesures lui correspondent.</label><button class="button primary" type="submit">Préparer le suivi</button></form></article>
+<article class="card" id="gnuradio-card"><h2>GNU Radio et matériel</h2><p id="diagnostics">Aucune observation matérielle chargée.</p><div class="button-row"><a class="button" href="/api/lab/flowgraph" download>Flowgraph PlutoSDR</a><a class="button" href="/api/lab/b200mini-flowgraph" download>Flowgraph B200mini · réglable</a><a class="button" href="/api/lab/recording-flowgraph" download>Flowgraph avec enregistrement IQ</a><a class="button" href="/simple.html">Expériences détaillées</a></div><p class="caption">Le flowgraph actuel est une vue partielle. Une Pluto non modifiée ne couvre pas simultanément 40 ou 57 MHz. Ne pas lancer deux acquisitions concurrentes.</p><div id="b200-reference-results"></div></article>
+<article class="card" id="antennas-card"><h2>Antennes</h2><div id="antennas"></div><p class="caption">S11 et ROS nécessitent un instrument calibré. Une mesure S11 ne détermine pas le gain.</p><a class="button" href="/simple.html">Consigner les mesures instrumentales</a></article>
+<div id="rescue-lab-tools"></div>
+<article class="card" id="spies-validation-card"><h2>Validation scientifique — François Spies</h2><p class="caption">Quatre indicateurs distincts : maturité DORaM (barème fixe v1.0), préparation logicielle, validation sur références/tests et validation physique locale.</p><div id="spies-validation-body" role="status">Chargement…</div><button type="button" class="button" id="spies-validation-refresh">Actualiser la matrice Spies</button></article>
+<article class="card"><h2>État scientifique</h2><dl class="reading-list"><dt>Bluetooth recherche / connexion</dt><dd id="lab-bt-state">Inconnu</dd><dt>Trilatération</dt><dd>Calcul disponible ; précision physique non validée</dd><dt>Guidage</dt><dd>Expérimental ; déplacements réels à valider</dd><dt>Identification d’une personne</dt><dd>Non établie par les signaux radio</dd></dl><button id="lab-report" class="button">Générer le rapport de preuve</button></article></section>
+</details>
+</main><script src="/rescue-os.js" defer></script><script src="/rescue-lab.js" defer></script><script src="/rescue-guided.js" defer></script><script src="/rescue-isac.js" defer></script><script src="/rescue-spies.js" defer></script><script src="/rescue-clean.js" defer></script><script src="/vendor/leaflet/leaflet.js" defer></script><script src="/rescue-pedestrian-route.js" defer></script><script src="/rescue-search-map.js" defer></script></body></html>

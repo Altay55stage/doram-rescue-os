@@ -1,0 +1,22 @@
+# Prefer ./deploy/install-service.sh to produce correctly quoted absolute paths.
+[Unit]
+Description=DORaM receive-only scientific observatory
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/pi/DORaM_ULTIMATE_2026
+ExecStart=/usr/bin/python3 /home/pi/DORaM_ULTIMATE_2026/apps/api/server.py
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryMax=768M
+TasksMax=64
+
+[Install]
+WantedBy=default.target

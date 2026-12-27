@@ -1,0 +1,4 @@
+# Optional CPU spectrum analysis used by the Pluto observer.
+# GNU Radio + libiio must be provided separately by the hardware environment.
+numpy>=2,<3
+scipy>=1.15,<2

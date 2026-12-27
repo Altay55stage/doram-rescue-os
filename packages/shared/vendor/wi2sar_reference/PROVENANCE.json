@@ -1,0 +1,24 @@
+{
+  "source": "https://github.com/aiot-lab/Wi2SAR",
+  "commit": "e480d3a2a6ea107e498d2174f88c76381b1ce57a",
+  "license": "Apache-2.0",
+  "changes": {
+    "data_processing.py": "Package-relative import; removed module-level root logging configuration. No numerical changes.",
+    "estimator.py": "Extracted FFT a_BcRxB; plotting and mutable cross-run cache removed; finite, layout and flat-input checks added. Same first-frame z-score behavior; no temporal padding."
+  },
+  "fixtures": {
+    "layout.yaml": {
+      "source_path": "data/case5-3d/layout.yaml",
+      "sha256": "99c2bdd6dddcd5f49776b30983e1fddc357b5f5b9e10023e6b73f7760440f5c5"
+    },
+    "sheet.tsv": {
+      "source_path": "data/case5-3d/sheet.tsv",
+      "sha256": "8cf4807c48df0aa1fd60a69ec9a190cd06bf3c5ed812b4c34d6466acc63d6dc6"
+    },
+    "test.tsv": {
+      "source_path": "tests/test_case5_3d.tsv",
+      "sha256": "50aa42274117956f63129ada3ed4ac1ef5dfc1f210b1b6b2928d4f3180d5a378"
+    }
+  },
+  "scope": "Official artifact fixture only; not a new independent physical validation."
+}

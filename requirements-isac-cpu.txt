@@ -1,0 +1,8 @@
+# Optional laboratory replay. No CUDA, Torch, Sionna or radio driver required.
+# Apache-2.0 SDK pinned to source reviewed for this integration.
+array-api-compat==1.16.0
+numpy>=2,<3
+scipy>=1.10,<2
+tqdm>=4.65
+# Install only with the explicit ISAC replay setup:
+aerial-isac-sdk @ git+https://github.com/NVIDIA/aerial-isac-sdk.git@c8c4f2ceadddccd744165030de7ed379a9ad0db8

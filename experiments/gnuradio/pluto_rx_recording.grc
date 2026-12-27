@@ -1,0 +1,205 @@
+options:
+  parameters:
+    id: pluto_rx_recording
+    title: DORaM RX only | bounded 4 MHz I/Q recording
+    author: DORaM
+    description: Standalone bounded recording, spectrum and waterfall. Stop DORaM
+      receiver before launch. Changes RX settings on launch. Partial band, relative
+      units. Unique CF32 file; no metadata readback or physical validation.
+    generate_options: qt_gui
+    output_language: python
+    catch_exceptions: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+  states:
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    value: '4000000'
+  states:
+    coordinate:
+    - 240
+    - 20
+    rotation: 0
+    state: enabled
+- name: center_hz
+  id: variable
+  parameters:
+    value: '2437000000'
+  states:
+    coordinate:
+    - 400
+    - 20
+    rotation: 0
+    state: enabled
+- name: rx_gain_db
+  id: variable
+  parameters:
+    value: '30'
+  states:
+    coordinate:
+    - 560
+    - 20
+    rotation: 0
+    state: enabled
+- name: iio_uri
+  id: variable
+  parameters:
+    value: ''''''
+    comment: Empty URI uses IIO Pluto autodiscovery at launch. Set an explicit USB
+      or IP URI when needed.
+  states:
+    coordinate:
+    - 720
+    - 20
+    rotation: 0
+    state: enabled
+- name: pluto_rx
+  id: iio_pluto_source
+  parameters:
+    type: fc32
+    uri: iio_uri
+    frequency: center_hz
+    samplerate: samp_rate
+    buffer_size: '32768'
+    quadrature: 'True'
+    rfdc: 'True'
+    bbdc: 'True'
+    gain1: '''manual'''
+    manual_gain1: rx_gain_db
+    len_tag_key: '''packet_len'''
+    filter_source: '''Auto'''
+    filter: ''''''
+    fpass: '0'
+    fstop: '0'
+    bandwidth: '4000000'
+    comment: RX only. Installed GNU Radio block does not forward the bandwidth field;
+      do not treat it as a measured RF bandwidth.
+  states:
+    coordinate:
+    - 56
+    - 180
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: Partial 4 MHz view - relative power, uncalibrated
+    fftsize: '2048'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: center_hz
+    bw: samp_rate
+    nconnections: '1'
+    average: '0.2'
+    grid: 'True'
+    ymin: '-120'
+    ymax: '10'
+    label: Relative power (uncalibrated)
+    units: dB
+    update_time: '0.10'
+    gui_hint: 0,0,1,1
+    ctrlpanel: 'True'
+    label1: RX
+  states:
+    coordinate:
+    - 480
+    - 160
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    type: complex
+    name: Partial 4 MHz waterfall - relative power, uncalibrated
+    fftsize: '2048'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: center_hz
+    bw: samp_rate
+    nconnections: '1'
+    grid: 'True'
+    int_min: '-110'
+    int_max: '-10'
+    update_time: '0.10'
+    gui_hint: 1,0,1,1
+    label1: RX
+  states:
+    coordinate:
+    - 480
+    - 360
+    rotation: 0
+    state: enabled
+- name: record_samples
+  id: variable
+  parameters:
+    value: '1000000'
+  states:
+    coordinate:
+    - 850
+    - 20
+    rotation: 0
+    state: enabled
+- name: output_path
+  id: variable
+  parameters:
+    value: str(__import__('pathlib').Path.cwd() / ('doram_iq_' + __import__('uuid').uuid4().hex
+      + '.cf32'))
+    comment: New unique file in launch directory, interleaved complex float32. Record
+      actual readback separately; sample rate value is a request.
+  states:
+    coordinate:
+    - 850
+    - 80
+    rotation: 0
+    state: enabled
+- name: record_head
+  id: blocks_head
+  parameters:
+    type: complex
+    num_items: record_samples
+    vlen: '1'
+  states:
+    coordinate:
+    - 300
+    - 180
+    rotation: 0
+    state: enabled
+- name: iq_file
+  id: blocks_file_sink
+  parameters:
+    file: output_path
+    type: complex
+    vlen: '1'
+    unbuffered: 'False'
+    append: 'False'
+  states:
+    coordinate:
+    - 480
+    - 520
+    rotation: 0
+    state: enabled
+connections:
+- - pluto_rx
+  - '0'
+  - record_head
+  - '0'
+- - record_head
+  - '0'
+  - spectrum
+  - '0'
+- - record_head
+  - '0'
+  - waterfall
+  - '0'
+- - record_head
+  - '0'
+  - iq_file
+  - '0'
+metadata:
+  file_format: 1

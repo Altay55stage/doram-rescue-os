@@ -1,0 +1,16 @@
+#!/bin/sh
+# Resolve project paths safely, including spaces. Do not change Conda installations.
+set -eu
+DORAM_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -n "${DORAM_PYTHON:-}" ]; then
+    DORAM_INTERPRETER=$DORAM_PYTHON
+elif [ "${CONDA_DEFAULT_ENV:-}" = "doram" ] && [ -n "${CONDA_PREFIX:-}" ] && [ -x "$CONDA_PREFIX/bin/python" ]; then
+    DORAM_INTERPRETER=$CONDA_PREFIX/bin/python
+elif [ -x /opt/homebrew/Caskroom/miniconda/base/envs/doram/bin/python ]; then
+    DORAM_INTERPRETER=/opt/homebrew/Caskroom/miniconda/base/envs/doram/bin/python
+elif [ -x "$DORAM_ROOT/.venv/bin/python" ]; then
+    DORAM_INTERPRETER=$DORAM_ROOT/.venv/bin/python
+else
+    DORAM_INTERPRETER=python3
+fi
+exec "$DORAM_INTERPRETER" "$DORAM_ROOT/packages/shared/cli.py" "$@"

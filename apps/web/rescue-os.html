@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a22">
+  <title>DORaM Rescue OS</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/rescue-icon.svg">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/rescue-operation.css">
+  <script defer src="/vendor/leaflet/leaflet.js"></script>
+  <script defer src="/rescue-search-map.js"></script>
+  <script defer src="/rescue-operation.js"></script>
+  <script defer src="/rescue-camera.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <h1>DORaM <span>Rescue OS</span></h1>
+    <dl id="sensors" aria-label="État des capteurs">
+      <div><dt>SDR</dt><dd id="state-sdr">—</dd></div>
+      <div><dt>Antenne</dt><dd id="state-antenna">—</dd></div>
+      <div><dt>Wi-Fi</dt><dd id="state-wifi">—</dd></div>
+      <div><dt>Bluetooth</dt><dd id="state-bluetooth">—</dd></div>
+      <div><dt>Position</dt><dd id="state-position">—</dd></div>
+      <div><dt>IA</dt><dd id="state-ai">—</dd></div>
+    </dl>
+  </header>
+  <main>
+    <section class="map-frame" aria-label="Carte opérationnelle">
+      <div id="mission-map" aria-label="Carte OpenStreetMap"></div>
+      <div class="map-tools">
+        <button id="draw" type="button" aria-pressed="false">Définir le périmètre</button>
+        <button id="fit" type="button" disabled>Centrer</button>
+        <button id="commit-perimeter" type="button" hidden>Valider</button>
+        <button id="cancel-draw" type="button" hidden>Annuler</button>
+      </div>
+      <aside class="map-status">
+        <p id="mission-status" role="status">Connexion…</p>
+        <p id="guidance-status" hidden></p>
+      </aside>
+    </section>
+    <div class="actions">
+      <button id="start" type="button" class="primary" disabled>Démarrer la recherche</button>
+      <button id="stop" type="button" disabled>Arrêter</button>
+      <button id="guidance" type="button" aria-pressed="false">Chaud/froid</button>
+      <button id="settings" type="button">Réglages</button>
+    </div>
+  </main>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-title">
+      <h2 id="settings-title">Réglages</h2>
+      <form method="dialog"><button>Fermer</button></form>
+    </div>
+    <p id="settings-status" role="status"></p>
+    <label>Récepteur <select id="receiver">
+      <option value="b200mini">USRP B200mini</option><option value="pluto">PlutoSDR</option>
+    </select></label>
+    <label>Profil d’antenne <select id="antenna"><option value="">Choisir un profil</option></select></label>
+    <label>Orientation déclarée (°) <input id="bearing" type="number" min="0" max="360" step="any"></label>
+    <div class="settings-buttons">
+      <button id="save-antenna" type="button">Sélectionner</button>
+      <button id="confirm-antenna" type="button">Confirmer le branchement</button>
+    </div>
+    <div class="settings-buttons">
+      <button id="use-browser" type="button">Position de ce Mac</button>
+      <button id="place-station" type="button">Placer la station fixe</button>
+      <button id="clear-perimeter" type="button">Effacer le tracé manuel</button>
+    </div>
+    <label>Rayon proposé pour la prochaine mission (m)
+      <input id="planning-radius" type="number" min="25" max="5000" step="1" value="250" required>
+    </label>
+    <label class="check"><input id="ble-consent" type="checkbox" disabled>Autoriser le périphérique BLE de laboratoire configuré</label>
+    <button id="wifi-permission" type="button">Demander l’autorisation Wi-Fi à macOS</button>
+    <details id="camera-lab">
+      <summary>Caméra de laboratoire</summary>
+      <p>Cadrez une scène autorisée. La vidéo reste dans le navigateur, sans enregistrement.</p>
+      <div class="settings-buttons">
+        <button id="camera-start" type="button">Activer la caméra</button>
+        <button id="camera-stop" type="button" disabled>Couper la caméra</button>
+      </div>
+      <p id="camera-status" role="status">Caméra inactive.</p>
+      <video id="camera-preview" aria-label="Aperçu local de la caméra" muted playsinline hidden></video>
+      <p id="camera-metrics" hidden></p>
+      <p>Détection de présence humaine indisponible.</p>
+    </details>
+    <details id="technical">
+      <summary>Détails techniques</summary>
+      <p id="radio-details"></p>
+      <canvas id="spectrum" width="520" height="140" aria-label="Spectre relatif du dernier relevé réel"></canvas>
+      <canvas id="waterfall" width="520" height="128" aria-label="Waterfall du dernier relevé réel"></canvas>
+      <p id="protocol-details"></p>
+      <form id="calibration">
+        <label>Distance mesurée jusqu’au point d’accès Wi-Fi (m)
+          <input id="calibration-distance" required type="number" step="any" min="0.05" max="10000">
+        </label>
+        <button id="submit-calibration" type="submit">Étalonner le prochain relevé</button>
+        <p id="calibration-status" role="status"></p>
+      </form>
+      <a href="/api/lab/b200mini-flowgraph" download>Flowgraph B200mini</a>
+      <a href="/api/lab/flowgraph" download>Flowgraph PlutoSDR</a>
+      <a id="mission-export" hidden target="_blank" rel="noopener">Exporter le relevé de mission</a>
+    </details>
+  </dialog>
+</body>
+</html>

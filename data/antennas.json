@@ -1,0 +1,50 @@
+[
+  {
+    "id": "photo-black-logperiodic",
+    "label": "Plate noire · 1,3–10 GHz annoncés",
+    "calibrated": false,
+    "connector": "À vérifier",
+    "polarization": "UNKNOWN",
+    "gain_dbi": null,
+    "frequency_min_hz": null,
+    "frequency_max_hz": null,
+    "notes": "Gain annoncé 6–7 dBi . Diagramme, gain et bande non mesurés.",
+    "specification_source": "USER_PHOTOS_UNVERIFIED"
+  },
+  {
+    "id": "photo-blue-logperiodic",
+    "label": "Plate bleue · bande à vérifier",
+    "calibrated": false,
+    "connector": "À vérifier",
+    "polarization": "UNKNOWN",
+    "gain_dbi": null,
+    "frequency_min_hz": null,
+    "frequency_max_hz": null,
+    "notes": "Étiquette : 13 MHz–10 GHz, 6–9 dBi, 50 Ω, ROS<1,5 . Limite basse douteuse. Non caractérisée.",
+    "specification_source": "USER_PHOTOS_UNVERIFIED"
+  },
+  {
+    "id": "photo-uwb-directional",
+    "label": "Directive UWB · 2,4–10,5 GHz annoncés",
+    "calibrated": false,
+    "connector": "À vérifier",
+    "polarization": "UNKNOWN",
+    "gain_dbi": null,
+    "frequency_min_hz": null,
+    "frequency_max_hz": null,
+    "notes": "Étiquette emballage : 10 dB, gain réel non mesuré .",
+    "specification_source": "USER_PHOTOS_UNVERIFIED"
+  },
+  {
+    "id": "photo-small-pair",
+    "label": "Deux petites antennes noires · bande inconnue",
+    "calibrated": false,
+    "connector": "À vérifier",
+    "polarization": "UNKNOWN",
+    "gain_dbi": null,
+    "frequency_min_hz": null,
+    "frequency_max_hz": null,
+    "notes": "Bande, gain et polarisation non établis.",
+    "specification_source": "USER_PHOTOS_UNVERIFIED"
+  }
+]

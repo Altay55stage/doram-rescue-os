@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/Leaflet/Leaflet.fullscreen",
+  "commit": "91c9745c712981942499f14f7a347c80fab41096",
+  "license": "ISC",
+  "files_sha256": {
+    "Leaflet.fullscreen.js": "174ad661dfe54b4ca88275c1729d7651afc75fd48aaa464d6d5f08c09ca67c7c",
+    "leaflet.fullscreen.css": "6136e10c6107e5a988fc97e8b4f30dec8072169b0df5ee2d0819efe6835dbc75",
+    "fullscreen.svg": "834379100915afe1104b264795af41e800ec2f6143585c553035360d150c15f2",
+    "LICENSE": "c9abfc9fc7c430a8661307cb3cb403267a98af74a4ed2028216bf5fffcd526a7",
+    "fullscreen.png": "c83b73f9d863b80a28eaaf71734d3efd7353ac6c045ab37cd293a77857689788",
+    "fullscreen@2x.png": "1d58b682e64eeac7a47f636082295bce3513bc90f0797a523014bcd5f86d9d7d"
+  }
+}

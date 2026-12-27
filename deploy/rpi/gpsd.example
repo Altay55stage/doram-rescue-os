@@ -1,0 +1,6 @@
+# Review on the Pi; this file is never applied automatically.
+# gpsd must listen locally. Do not add -G (remote access).
+DEVICES="/dev/serial/by-id/REPLACE_WITH_EXACT_GNSS_DEVICE"
+GPSD_OPTIONS="-n"
+USBAUTO="false"
+START_DAEMON="true"

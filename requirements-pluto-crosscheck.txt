@@ -1,0 +1,6 @@
+# Optional sequential backend cross-check, separate from ordinary ./doram start.
+# Requires a separately installed ABI-compatible GNU Radio / libiio environment.
+# Validated imports here: GNU Radio 3.10.12.0, C libiio 0.26, Python 3.13/macOS ARM64.
+# Do not replace the GNU Radio or C libiio installation with pip packages.
+pyadi-iio==0.0.21
+pylibiio==0.25

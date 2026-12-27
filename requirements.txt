@@ -1,0 +1,2 @@
+# Hardware bindings remain in the existing Conda doram environment.
+numpy>=1.26,<3

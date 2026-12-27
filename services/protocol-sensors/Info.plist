@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>org.doram.ProtocolSensors</string>
+<key>CFBundleName</key><string>DORaM Protocol Sensors</string>
+<key>CFBundleDisplayName</key><string>DORaM Protocol Sensors</string>
+<key>CFBundleExecutable</key><string>DORaMSensors</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>LSUIElement</key><true/>
+<key>NSBluetoothAlwaysUsageDescription</key><string>DORaM observes authorized Bluetooth LE advertisements for radio research. No connection or private communication is read.</string>
+<key>NSBluetoothPeripheralUsageDescription</key><string>DORaM observes authorized Bluetooth LE advertisements without connecting.</string>
+<key>NSLocationUsageDescription</key><string>DORaM utilise l’autorisation macOS pour vérifier le BSSID de votre point d’accès Wi-Fi connecté pendant une recherche chaud/froid. Aucune position géographique n’est demandée.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>DORaM vérifie le BSSID de votre point d’accès Wi-Fi connecté pour comparer ses mesures RSSI sans confondre plusieurs émetteurs.</string>
+</dict></plist>

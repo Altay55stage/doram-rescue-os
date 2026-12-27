@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this project, cite the software and report the separate source of any experimental observations."
+title: "DORaM Rescue OS"
+type: software
+authors:
+  - name: "DORaM project"
+version: FINAL
+date-released: 2026-12-25
+abstract: "Receive-only research software for qualifying radio observations and their spatial uncertainty."

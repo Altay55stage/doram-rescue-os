@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>DORaM — Recherche et secours</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/rescue.css"><link rel="stylesheet" href="/webapp.css"><link rel="stylesheet" href="/pluto.css"><link rel="stylesheet" href="/pluto-guidance.css"><link rel="stylesheet" href="/demo.css"><link rel="stylesheet" href="/ble-ranging.css"><link rel="stylesheet" href="/search-map.css"><link rel="stylesheet" href="/vendor/leaflet-fullscreen/leaflet.fullscreen.css">
+</head>
+<body>
+<a class="skip-link" id="skip-content" href="#main">Aller au contenu</a>
+<div class="app-shell">
+<header class="app-navbar">
+<a href="#mission" class="brand" aria-label="DORaM, mission de recherche"><svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 34V10h10c18 0 18 24 0 24H8M23 5v8m0 18v8M2 22h12m18 0h10" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23" cy="22" r="4" fill="currentColor"/></svg><span>DORaM<small>Recherche de personnes</small></span></a>
+<button class="menu-button" id="menu" aria-label="Ouvrir la navigation" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<div class="navbar-links" id="sidebar"><nav id="navigation" aria-label="Navigation principale"></nav></div>
+<div class="top-status"><a href="/simple.html">Vue simple</a><span class="status-dot" id="api-dot"></span><span id="connection">Connexion…</span><time id="utc-clock"></time></div>
+</header>
+<div class="workspace">
+<div class="topbar"><div class="breadcrumb">DORaM <span>/</span> <strong id="breadcrumb">Mission</strong></div><span class="app-context">Station de recherche et de coordination</span></div>
+<main id="main" tabindex="-1"><div class="page-heading"><div><div class="eyebrow" id="page-eyebrow">Recherche de personnes</div><h1 id="page-title">Mission de recherche</h1><p id="page-description">Des observations radio pour guider une inspection sur le terrain.</p></div><div class="heading-side"><span class="provenance unknown" id="global-mode">Connexion</span><small id="last-update">En attente du capteur</small></div></div><div id="notification" class="notification" role="status" hidden></div><div id="page-content"></div></main>
+<footer><span>DORaM — Recherche et secours</span><span>Mesures, estimation et confirmation restent des étapes distinctes.</span></footer>
+</div></div>
+<script src="/vendor/leaflet/leaflet.js" defer></script><script src="/vendor/leaflet-fullscreen/Leaflet.fullscreen.js" defer></script><script src="/mission-map.js" defer></script><script src="/science.js" defer></script><script src="/usrp-ble-ui.js" defer></script><script src="/ble-ranging-ui.js" defer></script><script src="/search-map-ui.js" defer></script><script src="/field-ui.js" defer></script><script src="/rescue-ui.js" defer></script><script src="/pluto-guidance.js" defer></script><script src="/pluto-ui.js" defer></script><script src="/app.js" defer></script>
+</body></html>

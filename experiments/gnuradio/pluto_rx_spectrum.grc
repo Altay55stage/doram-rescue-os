@@ -1,0 +1,147 @@
+options:
+  parameters:
+    id: pluto_rx_spectrum
+    title: DORaM RX only | Partial 4 MHz view | Uncalibrated relative power
+    author: DORaM
+    description: Receive-only spectrum and waterfall. Partial view, no protocol decoding,
+      no device/person identification. Requires a connected IIO-compatible receiver.
+    generate_options: qt_gui
+    output_language: python
+    catch_exceptions: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+  states:
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    value: '4000000'
+  states:
+    coordinate:
+    - 240
+    - 20
+    rotation: 0
+    state: enabled
+- name: center_hz
+  id: variable
+  parameters:
+    value: '2437000000'
+  states:
+    coordinate:
+    - 400
+    - 20
+    rotation: 0
+    state: enabled
+- name: rx_gain_db
+  id: variable
+  parameters:
+    value: '30'
+  states:
+    coordinate:
+    - 560
+    - 20
+    rotation: 0
+    state: enabled
+- name: iio_uri
+  id: variable
+  parameters:
+    value: ''''''
+    comment: Empty URI uses IIO Pluto autodiscovery at launch. Set an explicit USB
+      or IP URI when needed.
+  states:
+    coordinate:
+    - 720
+    - 20
+    rotation: 0
+    state: enabled
+- name: pluto_rx
+  id: iio_pluto_source
+  parameters:
+    type: fc32
+    uri: iio_uri
+    frequency: center_hz
+    samplerate: samp_rate
+    buffer_size: '32768'
+    quadrature: 'True'
+    rfdc: 'True'
+    bbdc: 'True'
+    gain1: '''manual'''
+    manual_gain1: rx_gain_db
+    len_tag_key: '''packet_len'''
+    filter_source: '''Auto'''
+    filter: ''''''
+    fpass: '0'
+    fstop: '0'
+    bandwidth: '4000000'
+    comment: RX only. Installed GNU Radio block does not forward the bandwidth field;
+      do not treat it as a measured RF bandwidth.
+  states:
+    coordinate:
+    - 56
+    - 180
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: Partial 4 MHz view - relative power, uncalibrated
+    fftsize: '2048'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: center_hz
+    bw: samp_rate
+    nconnections: '1'
+    average: '0.2'
+    grid: 'True'
+    ymin: '-120'
+    ymax: '10'
+    label: Relative power (uncalibrated)
+    units: dB
+    update_time: '0.10'
+    gui_hint: 0,0,1,1
+    ctrlpanel: 'True'
+    label1: RX
+  states:
+    coordinate:
+    - 480
+    - 160
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    type: complex
+    name: Partial 4 MHz waterfall - relative power, uncalibrated
+    fftsize: '2048'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    fc: center_hz
+    bw: samp_rate
+    nconnections: '1'
+    grid: 'True'
+    int_min: '-110'
+    int_max: '-10'
+    update_time: '0.10'
+    gui_hint: 1,0,1,1
+    label1: RX
+  states:
+    coordinate:
+    - 480
+    - 360
+    rotation: 0
+    state: enabled
+connections:
+- - pluto_rx
+  - '0'
+  - spectrum
+  - '0'
+- - pluto_rx
+  - '0'
+  - waterfall
+  - '0'
+metadata:
+  file_format: 1

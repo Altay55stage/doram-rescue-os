@@ -1,0 +1,2 @@
+# Separate .venv-ai only: do not install into the UHD/Conda environment.
+ultralytics==8.4.59

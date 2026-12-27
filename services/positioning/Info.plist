@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>org.doram.Location</string>
+<key>CFBundleName</key><string>DORaM Location</string>
+<key>CFBundleDisplayName</key><string>DORaM Location</string>
+<key>CFBundleExecutable</key><string>DORaMLocation</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSUIElement</key><true/>
+<key>NSLocationUsageDescription</key><string>DORaM utilise la position du récepteur pour associer les mesures radio aux déplacements du capteur. Aucun téléphone distant n'est géolocalisé.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>DORaM utilise la position de ce Mac pour horodater et situer les mesures du capteur radio.</string>
+</dict></plist>
