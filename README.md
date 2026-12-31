@@ -1,50 +1,105 @@
-# DORaM Rescue OS FINAL
+# DORaM Rescue OS
 
-DORaM (Drone for Observation, Rescue and Monitoring) is a local research prototype for inspecting radio observations on a map. It was developed for the Master Internet of Things, under the supervision of François Spies. It helps an operator compare measurements and assess whether the available evidence supports a search area.
+**Drone for Observation, Rescue and Monitoring** — a receive-only radio research platform that turns bounded RF observations into **traceable, uncertainty-aware search decisions** on an interactive map.
 
-The operational view combines live receiver status, spectrum, Wi-Fi readings, eligible radio evidence, receiver position and mapped uncertainty. SDR operation is receive-only. A radio observation alone cannot establish that a smartphone or a person is present. The interface abstains when observations cannot support source identification, distance, location or direction.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![SDR](https://img.shields.io/badge/SDR-USRP%20B200mini%20%7C%20UHD%204.11-0D9488)
+![Wi-Fi](https://img.shields.io/badge/Wi--Fi%20Monitor-RT3070%20%7C%20Radiotap-1D4ED8)
+![Mode](https://img.shields.io/badge/RF%20Mode-Receive--Only-16A34A)
+![Program](https://img.shields.io/badge/MSc%20IoT-UFR%20STGI%20Montb%C3%A9liard-0F172A)
 
-## Run locally
+> **Core scientific principle:** a radio signal alone never proves human presence. Every result retains its exact provenance (**`REAL`**, **`REPLAY`**, **`SIMULATION`**), and the system **explicitly abstains** when evidence cannot support identification, distance, direction, or a candidate zone.
 
-Requirements include Python 3.11+ with NumPy and Node.js for the JavaScript checks. The measured radio configuration used macOS ARM64, a USRP B200mini with UHD 4.11, and RX2. GNU Radio and the native Swift adapters are optional where supported.
+Developed by **Altay Çevik** (Master 2 IoT, Université de Franche-Comté / UFR STGI Montbéliard), supervised by **François Spies**.
+
+---
+
+## Interface preview
+
+| Desktop Control Center | Mobile view |
+| :---: | :---: |
+| ![DORaM Rescue OS Desktop](docs/images/idle-desktop.png) | ![DORaM Rescue OS Mobile](docs/images/idle-mobile.png) |
+
+*Idle operational view with no private position or recorded captures. A live search adds a configurable 50 m planning perimeter (never a measured RF range) around the receiver.*
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph RX["Dual Receive Chain (RX-only)"]
+        B200["USRP B200mini (RX2)<br/>UHD · I/Q streams"]
+        RT["D-Link RT3070<br/>Monitor Mode · Radiotap (SSH)"]
+        NAT["Native Wi-Fi / BLE<br/>& Receiver Position"]
+    end
+    subgraph PROC["Analysis & Fusion"]
+        DSP["DSP · FFT / PSD<br/>Bandwidth Checks"]
+        BLE["Blue Dragon<br/>BLE CRC-24"]
+        AI["TorchSig YOLO11n<br/>PyTorch MPS / CPU"]
+        GATE["Provenance, Uncertainty<br/>& Abstention Gate"]
+    end
+    UI["DORaM Rescue OS<br/>OpenStreetMap · Spectrum · Waterfall<br/>Zones · Warm/Cold · Reports"]
+
+    B200 --> DSP & BLE & AI
+    RT --> GATE
+    NAT --> GATE
+    DSP & BLE & AI --> GATE
+    GATE --> UI
+```
+
+- **Host (macOS ARM64):** UHD B200mini (`RX2`), DSP, Blue Dragon BLE decoder, TorchSig YOLO11n (PyTorch MPS), localization & Rescue OS web UI.
+- **Secondary Wi-Fi sensor (Ubuntu ARM64 VM via SSH key):** D-Link DWA-127 A1 (`rt2800usb`, monitor mode + Radiotap RSSI) for protocol-level frame timestamps.
+- **Zero private secrets:** key-only SSH, no stored passwords, loopback-bound server by default.
+
+---
+
+## Scientific visuals
+
+### 1. Real GNU Radio spectrum & waterfall (`REAL` · B200mini `RX2`, 5,220 MHz, 10 MS/s)
+![Real B200mini GNU Radio spectrum and waterfall](docs/images/spectrum-waterfall-gnuradio.png)
+
+### 2. 30-minute endurance test (`REAL` · 6,198 windows, 87.13% cumulative receive time)
+![B200mini 30-minute endurance](docs/images/v12-endurance.png)
+
+### 3. Trilateration & uncertainty bounds (`SIMULATION`)
+![Simulated trilateration A/B](docs/images/trilateration-ab.png)
+
+---
+
+## Key results (evidence modes strictly separated)
+
+| Experiment / Benchmark | Mode | Measured result | Limit / trade-off |
+|---|---|---|---|
+| **B200mini 30-min endurance (RX2)** | `REAL` | **6,198 windows** · **87.13%** cumulative receive time · 665 raw I/Q kept | Sequential slices, not full 20–80 MHz instantaneous capture |
+| **Dual-receiver Wi-Fi upload (2,462 MHz)** | `REAL` | **+26.43 dB** median P95 delta · client To-DS **4 → 132** (pair 1) | Clock offset estimated post-capture (2.36 ms residual, 61.4% ambient occupancy) |
+| **Locked unconnected phone (OFF / ON / OFF)** | `REAL` | BLE CRC-24: **70 → 129 → 58** · passive probes: 28 / 6 / 6 | Randomized MAC/RPA — source identity remains indeterminate |
+| **BLE advertising decode (Blue Dragon)** | `REPLAY` | Valid CRC-24 advertisements across ch. 37, 38, 39 | Legacy advertising only; connected Classic/hopping require HCI |
+| **LTE PSS synchronization (2 public files)** | `REPLAY` | **10/10** blocks matched in each recording (0/10 BLE control) | Blocks come from the same public recording (not independent trials) |
+| **DSP + TorchSig AI fusion (80 windows)** | `SIMULATION` | F1: **31.12% → 79.49%** · false alerts **289 → 14** | Missed events increased **12 → 18** |
+| **Strong-reflection guard (64 trials)** | `SIMULATION` | Target coverage: **0/64 → 58/64** (5 abstentions) · RMSE **2.17 → 0.70 m** | Moderate simultaneous-fault case remains hard (8.1% coverage) |
+
+---
+
+## Quick start
+
+Requirements: Python 3.11+ with NumPy and Node.js (for JS tests). Optional hardware: USRP B200mini (UHD 4.11+), GNU Radio, D-Link RT3070 monitor adapter.
 
 ```sh
+git clone https://github.com/Altay55stage/doram-rescue-os.git
+cd doram-rescue-os
 ./doram setup --install
 ./doram test
 ./doram start --no-browser
 ```
 
-Open [Rescue OS](http://127.0.0.1:8765/rescue-os.html). The server binds to loopback by default. Local test data and runtime files are written under `data/`. Shut down with `./doram stop`. For a supported radio configuration, see [installation](docs/INSTALL.md). Laboratory tests are separate from the operational view.
+Open `http://127.0.0.1:8765/rescue-os.html`. Stop cleanly with `./doram stop`.
 
-## Extended receive sessions
+Useful environment variables:
+- `DORAM_B200MINI_ARCHIVE_LIMIT` — capture archive cap (3 GiB free-space reserve always enforced).
+- `DORAM_B200MINI_BASELINE_IQ_EVERY=16` — selective raw I/Q retention for long sessions (always retains fast profiles, fallbacks, gain changes, and first window per channel).
 
-The standard acquisition policy retains all raw I/Q. Set `DORAM_B200MINI_BASELINE_IQ_EVERY=16` for selective retention of baseline windows during adaptive acquisition. Fast profiles, fallback, gain changes and the first window at each channel still retain their samples. A derived-only receipt includes the sample digest, timing and measurements. Replay from raw samples requires a retained I/Q file.
-
-The archive directory limit can be configured with `DORAM_B200MINI_ARCHIVE_LIMIT` (default raised to 50,000 in local runtime). The 3 GiB disk reserve remains enforced. Previously archived observations are preserved. [Measured release results](docs/MEASURED_RELEASE.md)
-
-## Interface
-
-The screenshots show the idle operational view with no receiver position and no recorded observations. [Desktop](docs/images/idle-desktop.png) · [Mobile](docs/images/idle-mobile.png)
-
-## What was measured
-
-The [measured release results](docs/MEASURED_RELEASE.md) distinguish the v1.0 endurance reference, newer receiver experiments, and the mathematical validation of location estimates. The source archive includes reproducibility instructions. Actual RF capability depends on the receiver, transport, antenna and verified experimental reference.
-
-This release candidate excludes private captures, radio identifiers, public-release credentials, original student reports, external model weights and environment caches. Measurement statements can be checked against the separate private evidence archive. The staged-source checks prove software behavior without access to that archive.
-
-
-## Key results (evidence modes separated)
-
-| Experiment / Benchmark | Mode | Key metric |
-|---|---|---|
-| B200mini 30-min endurance (RX2) | **REAL** | 6,198 windows · 87.13% cumulative receive time · 665 raw I/Q kept |
-| Dual-receiver Wi-Fi upload (B200mini + RT3070, 2,462 MHz) | **REAL** | +26.43 dB median P95 delta · 4 -> 132 client To-DS frames (pair 1) · 2.36 ms clock-adjusted residual |
-| Unconnected locked phone (OFF / ON / OFF) | **REAL** | BLE CRC-24: 70 -> 129 -> 58 (source identity remains indeterminate) |
-| LTE PSS synchronization (two public recordings) | **REPLAY** | 10/10 blocks in each recording (0/10 BLE control) |
-| DSP + TorchSig AI fusion (80 labelled windows) | **SIMULATION** | F1: 31.12% -> 79.49% · False alerts: 289 -> 14 (missed: 12 -> 18) |
-| Strong-reflection localization guard (64 trials) | **SIMULATION** | Target coverage: 0/64 -> 58/64 (5 abstentions) · RMSE: 2.17 m -> 0.70 m |
-
-For reproduction and publication review details, see [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) and [docs/PUBLICATION_REVIEW.md](docs/PUBLICATION_REVIEW.md).
+---
 
 ## Documentation
 
@@ -52,19 +107,14 @@ For reproduction and publication review details, see [docs/EXPERIMENTS.md](docs/
 - [Operator guide](docs/OPERATOR.md)
 - [Architecture and API](docs/ARCHITECTURE_API.md)
 - [Experiments and reproduction](docs/EXPERIMENTS.md)
+- [Measured release results](docs/MEASURED_RELEASE.md)
 - [Rights, dependency notices and privacy](docs/PUBLICATION_REVIEW.md)
 - [Release changes](CHANGELOG.md)
 
-Contributions include the operational mapping and evidence pipeline, provenance and uncertainty controls, SDR observation, compatibility gates and tests. The project builds on earlier DORaM contributions by Guillaume Greder, Lina El Amrani, Ugo Chassignol and Aminata Yabré. See the academic report for a detailed comparison. This public repository excludes private captures, radio identifiers, credentials and external model weights.
+## Earlier DORaM work & scope
 
-The existing map starts a receive mission without a drawn perimeter. A receiver fix can supply a configurable planning boundary. Read the [scientific comparisons](docs/DORAM_FINAL_CONTRIBUTIONS.md).
+This project builds on earlier student contributions in the DORaM series by **Guillaume Greder** (2024), **Lina El Amrani** (2025), **Ugo Chassignol** (2026), and **Aminata Yabré** (2026). All private captures, radio identifiers, local IPs, credentials, student reports, and external model weights are excluded from this public repository.
 
-## Research highlights
+## Citation
 
-- **Receive continuity.** A 30-minute historical B200mini run published 6,198 real windows and sampled for 87.13% of mission time, across alternating profiles. This is measured receive time across profiles. Per-channel coverage and detection rates require their own measurements.
-- **Evidence fusion.** In an annotated synthetic benchmark of 80 windows, F1 was 31.12% for DSP, 35.59% for TorchSig and 79.49% for the agreement rule. False positives fell from 289 to 14 and false negatives rose from 12 to 18.
-- **Location uncertainty.** The estimator gates spatial output on admissible position and measurement evidence. Simulation quantifies the trade-off between uncertainty, abstention and spatial error. Physical accuracy remains open.
-
-[Reproduce and contribute](CONTRIBUTING.md) · [Results and conditions](docs/DORAM_FINAL_CONTRIBUTIONS.md) · [French overview](README.fr.md) · [Citation](CITATION.cff)
-
-The authored demo videos and private evidence are supplied separately with the academic delivery.
+If you reference this prototype in academic work, please see [CITATION.cff](CITATION.cff).
