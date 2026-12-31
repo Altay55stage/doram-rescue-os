@@ -20,7 +20,7 @@ Open [Rescue OS](http://127.0.0.1:8765/rescue-os.html). The server binds to loop
 
 The standard acquisition policy retains all raw I/Q. Set `DORAM_B200MINI_BASELINE_IQ_EVERY=16` for selective retention of baseline windows during adaptive acquisition. Fast profiles, fallback, gain changes and the first window at each channel still retain their samples. A derived-only receipt includes the sample digest, timing and measurements. Replay from raw samples requires a retained I/Q file.
 
-The archive directory limit defaults to 14,000 and can be set with `DORAM_B200MINI_ARCHIVE_LIMIT` (1–50,000). The 3 GiB disk reserve remains enforced. Previously archived observations are preserved. [Measured release results](docs/MEASURED_RELEASE.md)
+The archive directory limit can be configured with `DORAM_B200MINI_ARCHIVE_LIMIT` (default raised to 50,000 in local runtime). The 3 GiB disk reserve remains enforced. Previously archived observations are preserved. [Measured release results](docs/MEASURED_RELEASE.md)
 
 ## Interface
 
@@ -32,6 +32,20 @@ The [measured release results](docs/MEASURED_RELEASE.md) distinguish the v1.0 en
 
 This release candidate excludes private captures, radio identifiers, public-release credentials, original student reports, external model weights and environment caches. Measurement statements can be checked against the separate private evidence archive. The staged-source checks prove software behavior without access to that archive.
 
+
+## Key results (evidence modes separated)
+
+| Experiment / Benchmark | Mode | Key metric |
+|---|---|---|
+| B200mini 30-min endurance (RX2) | **REAL** | 6,198 windows · 87.13% cumulative receive time · 665 raw I/Q kept |
+| Dual-receiver Wi-Fi upload (B200mini + RT3070, 2,462 MHz) | **REAL** | +26.43 dB median P95 delta · 4 -> 132 client To-DS frames (pair 1) · 2.36 ms clock-adjusted residual |
+| Unconnected locked phone (OFF / ON / OFF) | **REAL** | BLE CRC-24: 70 -> 129 -> 58 (source identity remains indeterminate) |
+| LTE PSS synchronization (two public recordings) | **REPLAY** | 10/10 blocks in each recording (0/10 BLE control) |
+| DSP + TorchSig AI fusion (80 labelled windows) | **SIMULATION** | F1: 31.12% -> 79.49% · False alerts: 289 -> 14 (missed: 12 -> 18) |
+| Strong-reflection localization guard (64 trials) | **SIMULATION** | Target coverage: 0/64 -> 58/64 (5 abstentions) · RMSE: 2.17 m -> 0.70 m |
+
+For reproduction and publication review details, see [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) and [docs/PUBLICATION_REVIEW.md](docs/PUBLICATION_REVIEW.md).
+
 ## Documentation
 
 - [Installation](docs/INSTALL.md)
@@ -41,7 +55,7 @@ This release candidate excludes private captures, radio identifiers, public-rele
 - [Rights, dependency notices and privacy](docs/PUBLICATION_REVIEW.md)
 - [Release changes](CHANGELOG.md)
 
-Contributions include the operational mapping and evidence pipeline, provenance and uncertainty controls, SDR observation, compatibility gates and tests. The project builds on earlier DORaM contributions by Guillaume Greder, Lina El Amrani, Ugo Chassignol and Aminata Yabré. See the academic report for a detailed comparison. This staged repository is local pending the rights review described above.
+Contributions include the operational mapping and evidence pipeline, provenance and uncertainty controls, SDR observation, compatibility gates and tests. The project builds on earlier DORaM contributions by Guillaume Greder, Lina El Amrani, Ugo Chassignol and Aminata Yabré. See the academic report for a detailed comparison. This public repository excludes private captures, radio identifiers, credentials and external model weights.
 
 The existing map starts a receive mission without a drawn perimeter. A receiver fix can supply a configurable planning boundary. Read the [scientific comparisons](docs/DORAM_FINAL_CONTRIBUTIONS.md).
 
